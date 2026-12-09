@@ -1,11 +1,9 @@
 <p align="right"><b>English</b> · <a href="./README_CN.md">简体中文</a></p>
 
-<img src="assets/horizon.svg" alt="the horizon right now in Wuhan" width="100%">
-
 <a href="https://smart-warehouse-wine.vercel.app"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/terminal-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="assets/terminal-light.svg">
-  <img src="assets/terminal-dark.svg" alt="xxcool@wuhan: whoami. frontend, 3d & ai builder." width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/quest-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/quest-light.svg">
+  <img src="assets/quest-dark.svg" alt="Xxcool Pixel RPG Quest Card — Wuhan 3D & AI Builder" width="100%">
 </picture></a>
 
 ## Featured Project · Smart Warehouse

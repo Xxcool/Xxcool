@@ -2,12 +2,17 @@
   "user": "Xxcool",
   "timezoneOffsetHours": 8,
   "location": "Wuhan",
-  "horizonStyle": "city",
+  "showcaseUrl": "smart-warehouse-wine.vercel.app",
   "projects": [
-    "Xxcool/smart-warehouse",
-    "Xxcool/urban-building-dashboard",
-    "juejin-sync/juejin-sync",
-    "Xxcool/hospital-twin"
+    { "repo": "Xxcool/smart-warehouse", "tag": "3D Logistics Twin" },
+    { "repo": "Xxcool/urban-building-dashboard", "tag": "City → Tower 3D" },
+    { "repo": "juejin-sync/juejin-sync", "tag": "Cross-Post Ext" },
+    { "repo": "Xxcool/hospital-twin", "tag": "Campus Operations" }
+  ],
+  "skills": [
+    { "label": "FRONTEND", "level": 11, "color": "green" },
+    { "label": "THREE/3D", "level": 11, "color": "cyan" },
+    { "label": "AI AGENT", "level": 10, "color": "purple" }
   ],
   "top": 4,
   "buildTopics": [

@@ -1,11 +1,9 @@
 <p align="right"><a href="./README.md">English</a> · <b>简体中文</b></p>
 
-<img src="assets/horizon.svg" alt="武汉实时天际线" width="100%">
-
 <a href="https://smart-warehouse-wine.vercel.app"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/terminal-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="assets/terminal-light.svg">
-  <img src="assets/terminal-dark.svg" alt="xxcool@wuhan: 偏前端的全栈开发者，专注三维可视化与 AI 应用" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/quest-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/quest-light.svg">
+  <img src="assets/quest-dark.svg" alt="Xxcool 像素 RPG 冒险面板 — 武汉 3D 与 AI 开发者" width="100%">
 </picture></a>
 
 ## 代表作 · 智慧仓储数字孪生
