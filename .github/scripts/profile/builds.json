@@ -3,7 +3,13 @@
   "timezoneOffsetHours": 8,
   "location": "Wuhan",
   "horizonStyle": "city",
-  "top": 5,
+  "projects": [
+    "Xxcool/smart-warehouse",
+    "Xxcool/urban-building-dashboard",
+    "juejin-sync/juejin-sync",
+    "Xxcool/hospital-twin"
+  ],
+  "top": 4,
   "buildTopics": [
     "threejs",
     "three-js",

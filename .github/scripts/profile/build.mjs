@@ -13,10 +13,16 @@ const hour = hh + mm / 60;
 
 // ---------- 仓库数据拉取与筛选 ----------
 
-/** 分页拉取指定用户公开原创仓库（排除 fork 与私有仓库） */
-async function fetchRepos(user) {
+/** 构造 GitHub API 请求头 */
+function apiHeaders() {
   const headers = { accept: 'application/vnd.github+json', 'user-agent': 'xxcool-profile-builder' };
   if (process.env.GITHUB_TOKEN) headers.authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+  return headers;
+}
+
+/** 分页拉取指定用户公开原创仓库（排除 fork 与私有仓库） */
+async function fetchRepos(user) {
+  const headers = apiHeaders();
   const repos = [];
   for (let page = 1; ; page++) {
     const res = await fetch(`https://api.github.com/users/${user}/repos?type=owner&per_page=100&page=${page}`, { headers });
@@ -28,7 +34,15 @@ async function fetchRepos(user) {
   return repos.filter(r => !r.fork && !r.private);
 }
 
+/** 拉取单个指定仓库详情（用于展示跨组织仓库，如 juejin-sync/juejin-sync） */
+async function fetchRepo(fullName) {
+  const res = await fetch(`https://api.github.com/repos/${fullName}`, { headers: apiHeaders() });
+  if (!res.ok) throw new Error(`GitHub API ${res.status} (${fullName}): ${await res.text()}`);
+  return res.json();
+}
+
 const repos = await fetchRepos(cfg.user);
+const repoByFullName = new Map(repos.map(r => [r.full_name.toLowerCase(), r]));
 const buildTopics = new Set(cfg.buildTopics || ['threejs', 'webgl', 'blender']);
 
 // 最近发布：匹配核心技术主题并按创建时间倒序取最新一个
@@ -36,11 +50,22 @@ const latest = repos
   .filter(r => !r.archived && r.topics?.some(t => buildTopics.has(t)))
   .sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''))[0];
 
-// Star 榜前 N：排除归档仓库、主页仓库及 .github，Star 相同时按最近推送倒序
-const top = repos
-  .filter(r => !r.archived && r.name !== cfg.user && r.name !== '.github')
-  .sort((a, b) => b.stargazers_count - a.stargazers_count || (b.pushed_at || '').localeCompare(a.pushed_at || ''))
-  .slice(0, cfg.top || 5);
+// 精选展示列表：优先使用 builds.json 中指定的 projects（支持跨组织仓库），否则回退到 Star 榜前 N
+const top = Array.isArray(cfg.projects) && cfg.projects.length
+  ? await Promise.all(
+      cfg.projects.map(async spec => {
+        const key = spec.includes('/') ? spec.toLowerCase() : `${cfg.user}/${spec}`.toLowerCase();
+        const repo = repoByFullName.get(key) || (await fetchRepo(spec.includes('/') ? spec : `${cfg.user}/${spec}`));
+        const ownerPrefix = `${cfg.user.toLowerCase()}/`;
+        const displayName = repo.full_name.toLowerCase().startsWith(ownerPrefix) ? repo.name : repo.full_name;
+        return { ...repo, displayName };
+      })
+    )
+  : repos
+      .filter(r => !r.archived && r.name !== cfg.user && r.name !== '.github')
+      .sort((a, b) => b.stargazers_count - a.stargazers_count || (b.pushed_at || '').localeCompare(a.pushed_at || ''))
+      .slice(0, cfg.top || 4)
+      .map(r => ({ ...r, displayName: r.name }));
 
 // ---------- 终端像素画像读取 ----------
 
@@ -79,11 +104,12 @@ const THEMES = {
 const cmd = text => ({ cmd: true, segs: [['xxcool', 'user'], [' ~ ', 'path'], ['$ ', 'dim'], [text, 'fg']] });
 const out = (...segs) => ({ cmd: false, segs });
 
+const hasPinnedProjects = Array.isArray(cfg.projects) && cfg.projects.length > 0;
 const lines = [
   cmd('whoami'),
   out(['xxcool · wuhan · frontend, 3d & ai builder', 'fg']),
-  cmd(`ls ~/projects --sort=stars | head -${cfg.top || 5}`),
-  ...top.map(r => out([pad(clip(r.name, 25), 26), 'fg'], ['★ ', 'star'], [padL(String(r.stargazers_count), 4), 'star'])),
+  cmd(hasPinnedProjects ? 'ls ~/projects --pinned' : `ls ~/projects --sort=stars | head -${cfg.top || 4}`),
+  ...top.map(r => out([pad(clip(r.displayName, 25), 26), 'fg'], ['★ ', 'star'], [padL(String(r.stargazers_count), 4), 'star'])),
   ...(latest ? [cmd('ls -t ~/builds | head -1'), out([pad(clip(latest.name, 25), 26), 'accent'], [`shipped ${ago(latest.created_at)}`, 'dim'])] : []),
   cmd('which showcase'),
   out(['smart-warehouse-wine.vercel.app', 'path']),
@@ -398,4 +424,4 @@ writeFileSync('assets/terminal-dark.svg', terminalSvg('dark'));
 writeFileSync('assets/terminal-light.svg', terminalSvg('light'));
 writeFileSync('assets/horizon.svg', horizonSvg(today, hour));
 
-console.log(`[profile] ${today} ${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')} (UTC+${tzOffsetHours}) · top: ${top.map(r => r.name).join(', ')} · latest: ${latest?.name ?? 'none'} · cycle ${(CYCLE / 1000).toFixed(1)}s`);
+console.log(`[profile] ${today} ${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')} (UTC+${tzOffsetHours}) · projects: ${top.map(r => r.displayName).join(', ')} · latest: ${latest?.name ?? 'none'} · cycle ${(CYCLE / 1000).toFixed(1)}s`);
